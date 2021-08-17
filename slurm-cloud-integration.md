@@ -52,3 +52,33 @@ socntrol
 scontrol: update NodeName=node10 State=DOWN Reason="undraining"
 scontrol: update NodeName=node10 State=RESUME
 ```
+
+# Accessing Slurm Job from slurm-jupyter on k8s
+
+Defining an external service enables access to an HPC app on Slurm such as Arkouda via slurm-jupyter in Kubernetes. As explained in this [excellent article](https://medium.com/@ManagedKube/kubernetes-access-external-services-e4fd643e5097), there are two elements to accessing an external, non-Kubernetes service: (1) a Service definition with no ClusterIP and (2) and Endpoints definition that maps the Service to an external IP address/hostname and port. Examples of each are as follows:
+
+```
+apiVersion: v1
+kind: Service
+metadata:
+  name: arkouda
+spec:
+  ports:
+    - protocol: TCP
+      port: 5555
+      targetPort: 5555
+
+---------------------------------
+
+apiVersion: v1
+kind: Endpoints
+metadata:
+  name: arkouda
+subsets:
+  - addresses:
+      - ip: 19.168.1.11
+    ports:
+      - port: 5555
+
+
+```
