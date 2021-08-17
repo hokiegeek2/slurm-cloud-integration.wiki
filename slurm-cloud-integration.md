@@ -43,16 +43,6 @@ export GASNET_SPAWNFN=S
 
 _Important note: to ensure one Chapel process per node, two elements must be present (1) --nodes parameter indicating number of hosts and (2) --ntasks with a number matching --nodes._
 
-# slurm devops
-
-To fix a slurmd node in "draining" state, use the method discussed [here](https://stackoverflow.com/questions/29535118/how-to-undrain-slurm-nodes-in-drain-state):
-
-```
-socntrol
-scontrol: update NodeName=node10 State=DOWN Reason="undraining"
-scontrol: update NodeName=node10 State=RESUME
-```
-
 # Accessing Slurm Job from slurm-jupyter on k8s
 
 Defining an external service enables access to an HPC app on Slurm such as Arkouda via slurm-jupyter in Kubernetes. As explained in this [excellent article](https://medium.com/@ManagedKube/kubernetes-access-external-services-e4fd643e5097), there are two elements to accessing an external, non-Kubernetes service: (1) a Service definition with no ClusterIP and (2) and Endpoints definition that maps the Service to an external IP address/hostname and port. Examples of each are as follows:
@@ -79,4 +69,14 @@ subsets:
       - ip: 19.168.1.11
     ports:
       - port: 5555
+```
+
+# slurm devops
+
+To fix a slurmd node in "draining" state, use the method discussed [here](https://stackoverflow.com/questions/29535118/how-to-undrain-slurm-nodes-in-drain-state):
+
+```
+socntrol
+scontrol: update NodeName=node10 State=DOWN Reason="undraining"
+scontrol: update NodeName=node10 State=RESUME
 ```
