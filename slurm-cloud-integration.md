@@ -80,3 +80,26 @@ socntrol
 scontrol: update NodeName=node10 State=DOWN Reason="undraining"
 scontrol: update NodeName=node10 State=RESUME
 ```
+
+# Kubernetes API Calls to Create Service and Endpoints
+
+## Create Service
+```
+curl -k \
+    -X POST \
+    --cert $CERT_FILE \
+    --key $KEY_FILE \
+    --cacert $K8S_CACERT_FILE \
+    -d @- \
+    -H 'Accept: application/json' \
+    -H 'Content-Type: application/json' \
+    $K8S_HOST/api/v1/namespaces/$NAMESPACE/services <<'EOF'
+{
+   "apiVersion": "v1",
+   "kind": "Service",
+   "metadata": {
+     "name": "$SERVICE_NAME"
+   },
+   "spec": {"ports": [{"port": $SERVICE_PORT,"protocol": "TCP","targetPort": $TARGET_SERVICE_PORT}]}
+}
+```
