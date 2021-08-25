@@ -103,3 +103,38 @@ curl -k \
    "spec": {"ports": [{"port": $SERVICE_PORT,"protocol": "TCP","targetPort": $TARGET_SERVICE_PORT}]}
 }
 ```
+
+## Create Endpoints
+```
+curl -k \
+    -X POST \
+    --cert $CERT_FILE \
+    --key $KEY_FILE \
+    --cacert $CACERT_FILE \
+    -d @- \
+    -H 'Accept: application/json' \
+    -H 'Content-Type: application/json' \
+    $K8S_HOST/api/v1/namespaces/$NAMESPACE/endpoints <<'EOF'
+{
+  "kind": "Endpoints",
+  "apiVersion": "v1",
+  "metadata": {
+    "name": "$ENDPOINT_NAME"
+  },
+  "subsets": [
+     {
+         "addresses": [
+           {
+                    "ip": "$ENDPOINT_IP"
+           }
+         ],
+         "ports": [
+           {
+                    "port": $ENDPOINT_PORT,
+                    "protocol": "TCP"
+           }
+         ]
+     }
+  ]
+}
+```
