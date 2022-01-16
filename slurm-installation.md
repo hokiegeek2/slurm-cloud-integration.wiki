@@ -1,0 +1,124 @@
+# Slurm Installation on Ubuntu
+
+## Background
+
+The following instructions detail installing the Slurm stack--including slurmrestd--on Ubuntu, starting with Slurm version [slurm-21.08.5](https://download.schedmd.com/slurm/slurm-21.08.5.tar.bz2). These instructions are based upon this excellent [example Slurm installation](https://github.com/mknoxnv/ubuntu-slurm).
+
+## Installing Slurm Dependencies
+
+There are two sets of Slurm dependencies that must be installed: (1) the standard slurm stack and (2) slurmrestd
+
+### Install standard Slurm dependencies
+
+The following commands are executed as root to install all dependencies for the basic Slurm stack.
+```
+# 1. Install all base dependencies
+apt-get update && apt install sudo git gcc make ruby ruby-dev python3 \
+    libpam0g-dev libmariadb-client-lgpl-dev libmysqlclient-dev wget vim curl -y
+
+# 2. Install gem needed for dpkg
+gem install fpm
+
+# 3. Install munge
+apt-get install libmunge-dev libmunge2 munge -y
+
+# 4. Install hdf5
+apt-get install libhdf5-serial-dev hdf5-tools -y
+
+# 5. Install MariaDB for slurm accounting (master node only)
+apt-get install mariadb-server -y
+```
+
+### Install slurmrestd dependencies
+
+```
+apt-get install cmake libhttp-parser-dev libyaml-dev libjson-c-dev autoconf automake \
+        autotools-dev libtool  pkg-config libjansson-dev -y
+
+git clone --depth 1 --single-branch -b v1.12.0 https://github.com/benmcollins/libjwt.git libjwt
+cd libjwt
+autoreconf --force --install
+./configure --prefix=/usr/
+make -j
+make install
+```
+
+## Enable and start dependent services
+
+```
+# on all nodes
+service start munge
+
+# on Slurm master only
+service start mysql
+```
+
+## Install slurm
+
+```
+mkdir /storage
+cd /storage
+
+wget https://download.schedmd.com/slurm/slurm-21.08.5.tar.bz2
+tar xvf slurm-21.08.5.tar.bz2
+cd /storage/slurm-21.08.5
+
+./configure --prefix=/storage/slurm-build --sysconfdir=/etc/slurm --enable-pam \
+    --with-pam_dir=/lib/x86_64-linux-gnu/security/ --without-shared-libslurm \
+    --with-http-parser=/usr/ --with-yaml=/usr/ --with-jwt=/usr/ \
+    --enable-slurmrestd 
+
+make 
+make contrib
+make install
+
+cd /storage
+fpm -s dir -t deb -v 1.0 -n slurm-21.08.5 --prefix=/usr -C /storage/slurm-build .
+dpkg -i slurm-21.08.5_1.0_amd64.deb
+```
+
+## Create required directories
+
+```
+mkdir -p /etc/slurm /etc/slurm/prolog.d /etc/slurm/epilog.d /var/spool/slurm/ctld \
+    /var/spool/slurm/d /var/log/slurm /var/run/slurm
+```
+
+## Download and copy example slurm conf files
+
+```
+git clone https://github.com/mknoxnv/ubuntu-slurm.git
+cp ubuntu-slurm/slurmd.init /etc/init.d/slurmd
+cp ubuntu-slurm/slurm.default /etc/default/slurm
+chmod 755 /etc/init.d/slurmd
+cp ubuntu-slurm/slurmdbd.init /etc/init.d/slurmdbd
+chmod 755 /etc/init.d/slurmdbd
+cp ubuntu-slurm/slurmdbd.service /etc/systemd/system/
+cp ubuntu-slurm/slurmdbd.conf /etc/slurm/
+
+chown slurm /var/spool/slurm/ctld /var/spool/slurm/d /var/log/slurm /var/run/slurm
+
+rm -rf slurm-21.08.5.tar.bz2
+rm -rf slurm-21.08.5_1.0_amd64.deb 
+```
+
+## Generate slurm jwt key and set ownership/permissions
+
+```
+dd if=/dev/random of=/etc/slurm/jwt_hs256.key bs=32 count=1
+chown slurm:slurm /etc/slurm/jwt_hs256.key
+chmod 600 /etc/slurm/jwt_hs256.key
+```
+
+## Set ownership/permissions for slurmudb (as of 20.11.8)
+
+```
+chown slurm:slurm /etc/slurm/slurmdbd.conf
+chmod 600 /etc/slurm/slurmdbd.conf
+```
+
+## Initialize mysql database (slurm master only)
+
+```
+
+```
