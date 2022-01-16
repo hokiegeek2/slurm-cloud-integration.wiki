@@ -119,6 +119,11 @@ chmod 600 /etc/slurm/slurmdbd.conf
 
 ## Initialize mysql database (slurm master only)
 
-```
+Start services an d execute the [initialize-mariadb.sh](src/scripts/initialize-mariadb.sh) script as follows:
 
 ```
+sudo service mysql start
+sudo service slurmdbd start
+sudo mysql -u root < initialize-mariadb.sh
+```
+
