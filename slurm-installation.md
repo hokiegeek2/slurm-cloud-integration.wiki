@@ -127,3 +127,18 @@ sudo service slurmdbd start
 sudo mysql -u root < initialize-mariadb.sh
 ```
 
+## Sync munge keys across cluster
+
+```
+# On slurm master
+sudo cp /etc/munge/munge.key /tmp
+sudo chmod 644 /tmp/munge.key
+scp /tmp/munge.key <slurm worker>:/tmp
+sudo rm -rf /tmp/munge.key
+
+# On each slurm worker
+sudo cp /tmp/munge.key /etc/munge/munge.key
+sudo chown munge:munge /etc/munge/munge.key
+sudo chmod 400 /etc/munge/munge.key
+sudo systemctl restart munge
+```
