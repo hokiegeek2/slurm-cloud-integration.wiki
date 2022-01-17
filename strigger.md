@@ -1,6 +1,6 @@
 # Requirements
 
-The strigger command can only be executed by the slurm user. Otherwise, I permissions error is thrown:
+The strigger command can only be executed by the slurm user. Otherwise, a permissions error is thrown:
 
 ```
 root@einhorn:/home/kjyost# sbatch simple.batch 
