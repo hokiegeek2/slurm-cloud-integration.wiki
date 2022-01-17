@@ -43,7 +43,7 @@ make -j
 make install
 ```
 
-## Enable and start dependent services
+## Start dependent services
 
 ```
 # on all nodes
@@ -53,7 +53,7 @@ service start munge
 service start mysql
 ```
 
-## Install slurm
+## Install Slurm
 
 ```
 mkdir /storage
@@ -143,7 +143,33 @@ sudo chmod 400 /etc/munge/munge.key
 sudo systemctl restart munge
 ```
 
+## Sync slurm.conf across all Slurm nodes
 
+```
+scp /etc/slurm/slurm.conf <slurmd/slurmrestd host>:/etc/slurm/
+```
+
+## Install and enable Slurm services
+
+Copy the [slumctld.service](https://github.com/hokiegeek2/slurm-cloud-integration/blob/master/deployment/slurm-installation/slurmctld.service) to the Slurm master node(s), [slurmd.servivce](https://github.com/hokiegeek2/slurm-cloud-integration/blob/master/deployment/slurm-installation/slurmd.service) to all worker nodes, and [slurmrestd.service](https://github.com/hokiegeek2/slurm-cloud-integration/blob/master/deployment/slurm-installation/slurmrestd.service) to the slurmrestd host.
+
+```
+# On Slurm master node
+systemctl enable slurmctld
+systemctl start slurmctld
+
+# Ensure slurmctld is running, then start slurmd service on Slurm workers
+
+# On Slurm worker nodes
+systemctl enable slurmd
+systemctl start slurmd
+
+# Ensure slurmctld is running on Slurm masterand slurmd are running on Slurm workers, then start slurmrestd service
+
+# On Slurm slurmrestd node
+systemctl enable slurmrestd
+systemctl start slurmrestd
+```
 
 # Slurm Upgrades
 
