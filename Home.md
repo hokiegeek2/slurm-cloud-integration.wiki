@@ -1,1 +1,1 @@
-Welcome to the slurm-cloud-integration wiki!
+The slurm-cloud-integration wiki contains content for slurm installation, administration, and usage as well as slurm-Kubernetes integration
