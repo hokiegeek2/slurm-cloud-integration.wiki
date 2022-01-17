@@ -43,6 +43,12 @@ make -j
 make install
 ```
 
+## Add slurm user
+
+```
+useradd slurm
+```
+
 ## Start dependent services
 
 ```
@@ -125,6 +131,14 @@ Start services and execute the [initialize-mariadb.sh](https://github.com/hokieg
 sudo service mysql start
 sudo service slurmdbd start
 sudo mysql -u root < initialize-mariadb.sh
+```
+
+## Create directories and set directory permissions
+
+```
+mkdir -p /etc/slurm /etc/slurm/prolog.d /etc/slurm/epilog.d /var/spool/slurm/ctld \
+    /var/spool/slurm/d /var/log/slurm /var/run/slurm
+chown slurm /var/spool/slurm/ctld /var/spool/slurm/d /var/log/slurm /var/run/slurm
 ```
 
 ## Sync munge keys across cluster
