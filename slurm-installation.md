@@ -142,3 +142,20 @@ sudo chown munge:munge /etc/munge/munge.key
 sudo chmod 400 /etc/munge/munge.key
 sudo systemctl restart munge
 ```
+
+
+
+# Slurm Upgrades
+
+Upgrading slurm basically involves two steps: (1) remove the all existing Slurm components and (2) install new Slurm version
+
+## Removing installed Slurm components
+
+```
+# get slurm version
+slurmctld -V 
+slurm-20.02.7
+
+# remove all slurm components
+dpkg -P slurm-20.02.7
+```
