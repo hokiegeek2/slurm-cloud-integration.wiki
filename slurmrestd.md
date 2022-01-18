@@ -1,8 +1,12 @@
 # Installation
 
+## Installing slurmrestd-enabled slurmctld
+
+The Slurm build that enables slurmrestd is detailed starting [here](https://github.com/hokiegeek2/slurm-cloud-integration/wiki/slurm-installation#install-slurmrestd-dependencies)
+
 ## Generate JWT Key and Set Permissions
 
-Since slurmrestd uses JSON Web Token (JWT) for authentication, a JWT key must be generated and (1) configured in slurmctld to enable generation of JWT tokens for slurm users and (2) configured in slurmctld and slurmdbd to validate user tokens submitted with each REST request:
+Since slurmrestd uses JSON Web Token (JWT) for authentication, a JWT key must be generated and (1) configured in slurmctld to enable generation of JWT tokens for slurm users and (2) configured in slurmctld and slurmdbd to validate user tokens submitted with each REST request. The slurmrestd key is generated and loaded on the slurmctld host:
 
 ```
 dd if=/dev/random of=/etc/slurm/jwt_hs256.key bs=32 count=1
