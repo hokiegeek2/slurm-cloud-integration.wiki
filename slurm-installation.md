@@ -6,7 +6,7 @@ The following instructions detail installing the Slurm stack--including slurmres
 
 ## Installing Slurm Dependencies
 
-There are two sets of Slurm dependencies that must be installed: (1) the standard slurm stack and (2) slurmrestd
+There are two sets of Slurm dependencies that must be installed: (1) standard slurm stack and (2) slurmrestd
 
 ### Install standard Slurm dependencies
 
@@ -25,7 +25,7 @@ apt-get install libmunge-dev libmunge2 munge -y
 # 4. Install hdf5
 apt-get install libhdf5-serial-dev hdf5-tools -y
 
-# 5. Install MariaDB for slurm accounting (master node only)
+# 5. Install MariaDB for slurm accounting (slurmctld node only)
 apt-get install mariadb-server -y
 ```
 
@@ -55,7 +55,7 @@ useradd slurm
 # on all nodes
 service start munge
 
-# on Slurm master only
+# on slurmctld host only
 service start mysql
 ```
 
@@ -90,10 +90,11 @@ mkdir -p /etc/slurm /etc/slurm/prolog.d /etc/slurm/epilog.d /var/spool/slurm/ctl
     /var/spool/slurm/d /var/log/slurm /var/run/slurm
 ```
 
-## Download and copy example slurm conf files
+## Download and copy example slurm conf and service files
 
 ```
 git clone https://github.com/mknoxnv/ubuntu-slurm.git
+cd ubuntu-slurm
 cp ubuntu-slurm/slurmd.init /etc/init.d/slurmd
 cp ubuntu-slurm/slurm.default /etc/default/slurm
 chmod 755 /etc/init.d/slurmd
@@ -103,12 +104,15 @@ cp ubuntu-slurm/slurmdbd.service /etc/systemd/system/
 cp ubuntu-slurm/slurmdbd.conf /etc/slurm/
 
 chown slurm /var/spool/slurm/ctld /var/spool/slurm/d /var/log/slurm /var/run/slurm
+```
+## Remove slurm install fils
 
+```
 rm -rf slurm-21.08.5.tar.bz2
 rm -rf slurm-21.08.5_1.0_amd64.deb 
 ```
 
-## Generate slurm jwt key and set ownership/permissions
+## Generate slurm jwt key and set ownership/permissions (slurmctld and slurmrestd hosts only)
 
 ```
 dd if=/dev/random of=/etc/slurm/jwt_hs256.key bs=32 count=1
@@ -116,24 +120,24 @@ chown slurm:slurm /etc/slurm/jwt_hs256.key
 chmod 600 /etc/slurm/jwt_hs256.key
 ```
 
-## Set ownership/permissions for slurmudb (as of 20.11.8)
+## Set ownership/permissions for slurmdbd conf (slurmctld host only, as of 20.11.8)
 
 ```
 chown slurm:slurm /etc/slurm/slurmdbd.conf
 chmod 600 /etc/slurm/slurmdbd.conf
 ```
 
-## Initialize mysql database (slurm master only)
+## Initialize mysql database (slurmctld host only)
 
-Start services and execute the [initialize-mariadb.sh](https://github.com/hokiegeek2/slurm-cloud-integration/blob/master/src/scripts/initialize-mariadb.sh) script as follows:
+Enable as well as start slurmdbd service and execute the [initialize-mariadb.sh](https://github.com/hokiegeek2/slurm-cloud-integration/blob/master/src/scripts/initialize-mariadb.sh) script as follows:
 
 ```
-sudo service mysql start
-sudo service slurmdbd start
-sudo mysql -u root < initialize-mariadb.sh
+systemctl enable slurmdbd
+systemctl start slurmdbd
+mysql -u root < initialize-mariadb.sh
 ```
 
-## Create directories and set directory permissions
+## Create runtime directories and set directory permissions
 
 ```
 mkdir -p /etc/slurm /etc/slurm/prolog.d /etc/slurm/epilog.d /var/spool/slurm/ctld \
@@ -144,13 +148,13 @@ chown slurm /var/spool/slurm/ctld /var/spool/slurm/d /var/log/slurm /var/run/slu
 ## Sync munge keys across cluster
 
 ```
-# On slurm master
+# On slurmctld host
 sudo cp /etc/munge/munge.key /tmp
 sudo chmod 644 /tmp/munge.key
 scp /tmp/munge.key <slurm worker>:/tmp
 sudo rm -rf /tmp/munge.key
 
-# On each slurm worker
+# On each slurmd host
 sudo cp /tmp/munge.key /etc/munge/munge.key
 sudo chown munge:munge /etc/munge/munge.key
 sudo chmod 400 /etc/munge/munge.key
@@ -168,13 +172,13 @@ scp /etc/slurm/slurm.conf <slurmd/slurmrestd host>:/etc/slurm/
 Copy the [slumctld.service](https://github.com/hokiegeek2/slurm-cloud-integration/blob/master/deployment/slurm-installation/slurmctld.service) to the Slurm master node(s), [slurmd.servivce](https://github.com/hokiegeek2/slurm-cloud-integration/blob/master/deployment/slurm-installation/slurmd.service) to all worker nodes, and [slurmrestd.service](https://github.com/hokiegeek2/slurm-cloud-integration/blob/master/deployment/slurm-installation/slurmrestd.service) to the slurmrestd host.
 
 ```
-# On Slurm master node
+# On slurmctld node
 systemctl enable slurmctld
 systemctl start slurmctld
 
 # Ensure slurmctld is running, then start slurmd service on Slurm workers
 
-# On Slurm worker nodes
+# On slurmd nodes
 systemctl enable slurmd
 systemctl start slurmd
 
