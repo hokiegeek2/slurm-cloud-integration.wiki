@@ -75,7 +75,7 @@ cd /storage
 
 wget https://download.schedmd.com/slurm/slurm-21.08.5.tar.bz2
 tar xvf slurm-21.08.5.tar.bz2
-cd /storage/slurm-21.08.5
+cd slurm-21.08.5
 
 ./configure --prefix=/storage/slurm-build --sysconfdir=/etc/slurm --enable-pam \
     --with-pam_dir=/lib/x86_64-linux-gnu/security/ --without-shared-libslurm \
