@@ -1,5 +1,15 @@
 # Installation
 
+## Generate JWT Key and Set Permissions
+
+Since slurmrestd uses JSON Web Token (JWT) for authentication, a JWT key must be generated and (1) configured in slurmctld to enable generation of JWT tokens for slurm users and (2) configured in slurmctld and slurmdbd to validate user tokens submitted with each REST request:
+
+```
+dd if=/dev/random of=/etc/slurm/jwt_hs256.key bs=32 count=1
+chown slurm:slurm /etc/slurm/jwt_hs256.key
+chmod 600 /etc/slurm/jwt_hs256.key
+```
+
 ## Configure slurmctld and slurmdbd to Start with JWT Authentication Enabled
 
 The following configuration entries are required in the slurm.conf and slurmdbd.conf files to enable JWT authentication in slurmctld and slurmdbd, respectively:
