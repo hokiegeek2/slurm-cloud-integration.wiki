@@ -4,7 +4,7 @@
 
 The following configuration entries are required in the slurm.conf and slurmdbd.conf files to enable JWT authentication in slurmctld and slurmdbd, respectively:
 
-````
+```
 AuthAltTypes=auth/jwt
 AuthAltParameters=jwt_key=/etc/slurm/jwt_hs256.key
 ```
