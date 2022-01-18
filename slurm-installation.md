@@ -91,29 +91,38 @@ fpm -s dir -t deb -v 1.0 -n slurm-21.08.5 --prefix=/usr -C /storage/slurm-build 
 dpkg -i slurm-21.08.5_1.0_amd64.deb
 ```
 
-## Create required directories
+## Create required config as well as runtime directories and set permissions
 
 ```
 mkdir -p /etc/slurm /etc/slurm/prolog.d /etc/slurm/epilog.d /var/spool/slurm/ctld \
     /var/spool/slurm/d /var/log/slurm /var/run/slurm
+chown slurm /var/spool/slurm/ctld /var/spool/slurm/d /var/log/slurm /var/run/slurm
 ```
 
 ## Download and copy example slurm conf and service files
 
 ```
+# on all nodes
 git clone https://github.com/mknoxnv/ubuntu-slurm.git
-cd ubuntu-slurm
+cp ubuntu-slurm/slurm.conf /etc/slurm/
+
+
+# on slurmd node
 cp ubuntu-slurm/slurmd.init /etc/init.d/slurmd
 cp ubuntu-slurm/slurm.default /etc/default/slurm
 chmod 755 /etc/init.d/slurmd
+cp ubuntu-slurm/slurmd.service /etc/systemd/system/
+
+# on slurmctld node
 cp ubuntu-slurm/slurmdbd.init /etc/init.d/slurmdbd
 chmod 755 /etc/init.d/slurmdbd
 cp ubuntu-slurm/slurmdbd.service /etc/systemd/system/
 cp ubuntu-slurm/slurmdbd.conf /etc/slurm/
+cp ubuntu-slurm/slurmctld.service /etc/systemd/system/
 
 chown slurm /var/spool/slurm/ctld /var/spool/slurm/d /var/log/slurm /var/run/slurm
 ```
-## Remove slurm install fils
+## Remove slurm install files
 
 ```
 rm -rf slurm-21.08.5.tar.bz2
@@ -143,14 +152,6 @@ Enable as well as start slurmdbd service and execute the [initialize-mariadb.sh]
 systemctl enable slurmdbd
 systemctl start slurmdbd
 mysql -u root < initialize-mariadb.sh
-```
-
-## Create runtime directories and set directory permissions
-
-```
-mkdir -p /etc/slurm /etc/slurm/prolog.d /etc/slurm/epilog.d /var/spool/slurm/ctld \
-    /var/spool/slurm/d /var/log/slurm /var/run/slurm
-chown slurm /var/spool/slurm/ctld /var/spool/slurm/d /var/log/slurm /var/run/slurm
 ```
 
 ## Sync munge keys across cluster
