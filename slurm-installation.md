@@ -49,6 +49,8 @@ make install
 useradd slurm
 ```
 
+## Add slurmrestd user (slurmrestd node only)
+
 For slurm version [21.08.5](https://download.schedmd.com/slurm/slurm-21.08.5.tar.bz2) and beyond, the slurmrestd daemon must be run as a user other than slurm or root. Consequently, another user has to be created and configured in the [slurmrestd.service](https://github.com/hokiegeek2/slurm-cloud-integration/blob/master/deployment/slurm-installation/slurmrestd.service) file. In my case, the slurmrestd service is executed as the slurmrestd user.
 
 ```
