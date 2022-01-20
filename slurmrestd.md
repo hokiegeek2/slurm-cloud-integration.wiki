@@ -4,6 +4,20 @@
 
 The Slurm build that enables slurmrestd is detailed starting [here](https://github.com/hokiegeek2/slurm-cloud-integration/wiki/slurm-installation#install-slurmrestd-dependencies)
 
+## Create slurm User
+
+Creating a slurm user involves associating the user with an account, which is accomplished via the following commands:
+
+```
+# Execute as the slurm user
+sacctmgr create user name=<username> account=<account name> admin=<admin level>
+```
+An example is as follows:
+
+```
+sacctmgr create user name=kjyost account=root admin=Admin
+```
+
 ## Generate JWT Key and Set Permissions
 
 Since slurmrestd uses JSON Web Token (JWT) for authentication, a JWT key must be generated and (1) configured in slurmctld to enable generation of JWT tokens for slurm users and (2) configured in slurmctld and slurmdbd to validate user tokens submitted with each REST request. The slurmrestd key is generated and loaded on the slurmctld host:
@@ -28,6 +42,17 @@ AuthAltParameters=jwt_key=/etc/slurm/jwt_hs256.key
 ## User
 
 The user attempting to access the slurmrestd API must have a valid JWT token and must be a slurm user.
+
+## General Structure of REST Call
+
+```
+export SLURMRESTD_HOST=0.0.0.0
+export SLURMRESTD_PORT=6820
+ 
+export SLURM_JWT={JWT token provided to user}
+ 
+username$ curl -H "X-SLURM-USER-NAME:username" -H "X-SLURM-USER-TOKEN:${SLURM_JWT}" http://${SLURMRESTD_HOST}:${SLURMRESTD_PORT}/<api call>
+```
 
 # Example Commands
 
