@@ -56,6 +56,12 @@ username$ curl -H "X-SLURM-USER-NAME:username" -H "X-SLURM-USER-TOKEN:${SLURM_JW
 
 # Example Commands
 
+## Determining slurmrestd Version
+
+```
+curl -H "X-SLURM-USER-NAME:slurm" -H "X-SLURM-USER-TOKEN:${SLURM_JWT}" http://${SLURMRESTD_HOST}:${SLURMRESTD_PORT}/openapi/v3
+```
+
 ## Get Slurm Nodes
 
 ```
