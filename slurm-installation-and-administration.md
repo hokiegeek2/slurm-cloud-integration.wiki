@@ -46,8 +46,10 @@ make install
 ## Add slurm user (all nodes)
 
 ```
-useradd slurm
+useradd -m -u 1004 slurm
 ```
+
+It is **critical** to specify the slurm user id, because if the id is 1001, the slurmctld pings to slurmd processes will fail.
 
 ## Add slurmrestd user (slurmrestd node only)
 
