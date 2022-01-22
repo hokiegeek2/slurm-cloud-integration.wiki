@@ -212,3 +212,31 @@ slurm-20.02.7
 # remove all slurm components
 dpkg -P slurm-20.02.7
 ```
+
+# Slurm Administration
+
+## Compute Node(s) Stuck in Down Mode
+
+If a compute (slurmd) node remains in down mode, manually reset it to idle state as follows:
+
+```
+scontrol update nodename=<node name> state=idle
+```
+
+## Compute Node(s) Down, slurmd Running
+
+Examine the /var/log/slurm/slurmd.log, which usually contains clues as to why the slurmd process fails to acknowledge pings from slurmctld. One error message I say recently is as follows:
+
+```
+[2022-01-22T11:13:57.029] error: Error creating slurm stream socket: Address family not supported by protocol
+[2022-01-22T11:13:57.029] error: Unable to bind listen port (6818): Address family not supported by protocol
+```
+
+This error message indicates a startup race condition WRT the network interface. The fix for this was reported by [David Bremner](https://groups.google.com/g/linux.debian.bugs.dist/c/I3nJBN1OsL4). Specifically, updated the slurmd.service file by adding the following network.online-target clauses:
+
+```
+After=network-online.target munge.service
+ConditionPathExists=/etc/slurm/slurm.conf
+Wants=network-online.target
+
+```
