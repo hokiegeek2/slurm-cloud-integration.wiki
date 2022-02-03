@@ -241,3 +241,99 @@ curl -H "X-SLURM-USER-NAME:slurm" -H "X-SLURM-USER-TOKEN:${SLURM_JWT}" http://${
    ]
 
 ```
+
+# Python slurm-rest Client
+
+SchedMD has an official slurmrestd client which became available on pypi in November, 2021
+
+## slurm-rest Install
+
+```
+pip install slurm-rest
+```
+
+## Instantiating slurm-rest Client
+
+The slurm_rest client is composed of the following object graph: Configuration, ApiClient, and SlurmApi. The sequence is as follows:
+```
+from slurm_rest import Configuration, ApiClient, SlurmAPi
+ 
+# Generate JWT token for slurmrestd authentication
+export $(scontrol token)
+ 
+# Instantiate Configuration object with minimum configuration
+configuration = Configuration(host='http://<slurmctld host>:6820')
+configuration.api_key['token'] = $JWT_TOKEN
+configuration.api_key['user'] = $JWT_TOKEN
+configuration.discard_unknown_keys=True # needed to account for null node and job metadata
+ 
+# Instantiate ApiClient and SlurmApi
+api_client = ApiClient(configuration)
+api_instance = SlurmApi(api_client)
+ 
+# Test SlurmApi
+api_instance.slurmctld_ping()
+```
+
+## Representative slurm-rest Requests
+
+ping:
+```
+>>> api_instance.slurmctld_ping()
+{'errors': [],
+ 'meta': {'Slurm': {'release': '21.08.5',
+                    'version': {'major': 21, 'micro': 5, 'minor': 8}},
+          'plugin': {'name': 'Slurm OpenAPI v0.0.37',
+                     'type': 'openapi/v0.0.37'}},
+ 'pings': [{'hostname': 'localhost',
+            'mode': 'primary',
+            'ping': 'UP',
+            'status': 0}]}
+```
+
+diagnostics:
+```
+>>> api_instance.slurmctld_diag()
+{'errors': [],
+ 'meta': {'Slurm': {'release': '21.08.5',
+                    'version': {'major': 21, 'micro': 5, 'minor': 8}},
+          'plugin': {'name': 'Slurm OpenAPI v0.0.37',
+                     'type': 'openapi/v0.0.37'}},
+ 'statistics': {'agent_count': 0,
+                'agent_queue_size': 0,
+                'agent_thread_count': 0,
+                'bf_active': False,
+                'bf_backfilled_het_jobs': 0,
+                'bf_backfilled_jobs': 1,
+                'bf_cycle_counter': 1,
+                'bf_cycle_last': 7338,
+                'bf_cycle_max': 7338,
+                'bf_cycle_mean': 7338,
+                'bf_depth_mean': 1,
+                'bf_depth_mean_try': 1,
+                'bf_last_backfilled_jobs': 1,
+                'bf_queue_len': 1,
+                'bf_queue_len_mean': 1,
+                'bf_when_last_cycle': 1643809050,
+                'dbd_agent_queue_size': 0,
+                'gettimeofday_latency': 27,
+                'job_states_ts': 1643820717,
+                'jobs_canceled': 0,
+                'jobs_completed': 1,
+                'jobs_failed': 0,
+                'jobs_pending': 0,
+                'jobs_running': 0,
+                'jobs_started': 1,
+                'jobs_submitted': 1,
+                'parts_packed': 1,
+                'req_time': 1643820721,
+                'req_time_start': 1643797885,
+                'schedule_cycle_last': 23,
+                'schedule_cycle_max': 808,
+                'schedule_cycle_mean': 46,
+                'schedule_cycle_mean_depth': 0,
+                'schedule_cycle_per_minute': 1,
+                'schedule_cycle_total': 383,
+                'schedule_queue_length': 0,
+                'server_thread_count': 3}}
+```
