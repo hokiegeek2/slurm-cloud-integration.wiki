@@ -337,3 +337,29 @@ diagnostics:
                 'schedule_queue_length': 0,
                 'server_thread_count': 3}}
 ```
+
+job/submit: submits a job via a JSON payload:
+```
+curl -H "X-SLURM-USER-NAME:${SLURMRESTD_USER}" -H "X-SLURM-USER-TOKEN:${SLURM_JWT}" \
+-H "Content-Type: application/json" --request POST --data @simple-slurm-json.slurm \
+http://localhost:6820/slurm/v0.0.37/job/submit
+```
+The JSON payload is as follows:
+```
+{
+    "job": {
+    "name": "slurm-rest-test",
+    "ntasks":3,
+    "nodes": 3,
+    "memory_per_cpu": 500,
+    "current_working_directory": "/tmp",
+    "standard_input": "/dev/null",
+    "standard_output": "/tmp/slurm-rest-test.out",
+    "standard_error": "/tmp/slurm-rest-test_error.out",
+    "environment": {
+        "PATH": "/bin:/usr/bin/:/usr/local/bin/",
+        "LD_LIBRARY_PATH": "/lib/:/lib64/:/usr/local/lib"}
+    },
+    "script": "#!/bin/bash\necho 'I am from the REST API'"
+}
+````
