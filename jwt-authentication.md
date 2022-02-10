@@ -131,12 +131,14 @@ priv_key = jwk.JWK.from_pem(priv_pem)
  
 # Export JWK JSON string
 jwk.JWK.export_private(priv_key)
+'{"d":"m6nOL9jf2XWXouI6gfiqt4aZ8MKhio3XoaLZZmGa3tZJbtZJm_4Nu6Lu2ZHHXDm82tX1EXagu4nBJFX4iYNKcjcPcGeWqH3QsOC_BJ03PhCLNSQHSzHUfv7yq3ExXc2PzHFUkIcXAiJAPx8dbXEk8nUf_L2dTr6uktjqESq-P-bYKQPoVdG9lboSsdZHmHitGZwPr2tOieyrG_QwsHPU8KZ9ifp31zLERbCddq15l01JclS1RvXolz9vagjx2EsM2s4bghe1X1IOiFfC8DQFNEnhSp6L1Ds7c_-t6SzGXdo2rA8Ev85Z7C6Sd2ihw7HVebyTb81Ib0HlGtKSn4z_QQ","dp":"mX6rlJmsXREeH596LWjN2npaQDIX_QVYgewg8qZc_5L4YcHpOe-NJ50jFBLFUI7TOTlCtyCi1HW-sP0cb2gQORGGZ1MeModKxwpn1gdBUTOtwHhdyb2MLo_5W74xgKKeIBue8SOKVLlGkfjlgJ8stjO-S9oUzP6TaL4-_fuSA1E","dq":"SHuqeqQAvzlhV1Uu0FBsTdb01z9eOPxsluNZFTPojsEDC4KECCHJR3qNyU5OjuYerlYJ0N5AdsEULtsowsEviUxSNj9Rl61euwMfqKak4wjATlN975Iym-pPC4FL2JCFJUqd5YS1QcNuk0ItUvayokH3yJFncxmrOzCh7xI2MV0","e":"AQAB","kid":"eYRTfaCstZaFQ-rL-FvfjUDFOFQrah8Pn3E_GOj2mGE","kty":"RSA","n":"v9ZND0oSC1HWV7CdiDJRig4wW5BPAw3K9SWbSfOdbp2A44Y1r7FAnatG9HbLA1nY-yWLGviSs1S0UhU24ZIAYfr4-8h7MtA1SyXGP79H5IB2BsPD8Arb1kA8SCt2zFOxbVMxwstFUlks0cm6-wU0qtPVlrBEYPjFYOWq2gHusTZ8Ku2bl2KM_3u9sZS8FmFcnluPAswHCj7YnFe1nECXmjYJJzj6VF4Ebg_e0VSAtnnqZjEAg5XMOjtRszry8wdzKEggO2dJd3Tzh-CKupS2Y5Xcuprgp3JxwdA7cPGbGWdGOZv8ucefOYJuSIbLGbXv1depzgtXH8-MUUaAw1dLtQ","p":"8ruuW7BrYD48bfacBzVoyoNkhjgtHMzLa_Mk__PXV2__b6qTcqWN-hJc3_hynoTk4Ft-5led1uBDP8P91C6sHXBUEGQnTAG82A9DU9ls_7DtB-a8rQF50gfR3gKwRsp98cQpg-Q5ZljPkpY81GZNTzmRafvdhpcbsCCQeQnqEHE","q":"ylJ7xz4LWlXySpWu1HReDiT92rDj7X4-0VJwo0GEA6MUUZL7s0KaKl5fGPsJmOInJeWjKChmi9HYa4snyRF7M8zhNEbIaiTQbsxhQWmdpe8uCOqv0T9y2KjnTUadLmtqr_Sx_Oj4OyW36h0_yUPvOCBL0-t1UJO-gIFp0FqZUYU","qi":"UiBMTyiLMg9O55b7wu9GiiFzVUGvmwkeYUo-P79yD_Pji23mI7rQvaEybOhxltkYqFw7I50MzpCOwpQzBEzfX6P6cJmMijZlwenVRfAOxjGJ5Koqev5IdQxEB7IJ3-lrklS7Aoo-vuxcWsSnkgqzTfjHvUbWbus8ocA-14IKE1Y"}'
 ```
 
-Finally, copy the JSON Web Key JSON string and insert into the keys JSON array in the jwks.json file
+Finally, copy the generated JSON Web Key JSON string and insert into the keys JSON array in the jwks.json file
 
-JWT Tokens
-Generating RS256 JWT Tokens
+## JWT Tokens
+
+### Generating RS256 JWT Tokens
 The python_jwt.generate_jwt method accepts the following parameters:
 
 claims–Python dict containing registered, public, and/or private claims. The claims dict in particular is used to add parameters that are optional and/or unregistered. For example, the private claims sun field required by Slurm is entered here. 
@@ -145,46 +147,45 @@ priv_key–the private RSA key used to sign the JWT token
 lifetime–the time duration the token is valid
 other_headers–Python dict containing optional header fields such as kid, which is required by slurm.
 An example token generation is shown below:
-
+```
 token = python_jwt.generate_jwt(claims={'sun': 'slurm','algorithm':'RS256'},priv_key=priv_key, algorithm='RS256',lifetime=datetime.timedelta(minutes=60),other_headers={"kid":"eYRTfaCstZaFQ-rL-FvfjUDFOFQrah8Pn3E_GOj2mGE"})
+```
 
-
-Validating RS256 JWT Tokens
+### Validating RS256 JWT Tokens
 Any generated JWT token can be decoded and verified with the python_jwt.verify_jwt method which will (1) verify the token's validity and (2) break out the header and claims sections as Python dict objects so that the contents can verified as well. An example is as follows:
-
->>> token
+````
+token
 'eyJhbGciOiJSUzI1NiIsImtpZCI6ImVZUlRmYUNzdFphRlEtckwtRnZmalVERk9GUXJhaDhQbjNFX0dPajJtR0UiLCJ0eXAiOiJKV1QifQ.eyJhbGdvcml0aG0iOiJSUzI1NiIsImV4cCI6MTY0NDQxOTgxMzE0NiwiaWF0IjoxNjQ0NDE5Mjg5LCJqdGkiOiJLQkhqYkNnUWYxbXF0UUtiWXFJb2pBIiwibmJmIjoxNjQ0NDE5Mjg5LCJzdW4iOiJzbHVybSJ9.EmldY3Mebozfi3hGq9Gtft60ICUAxRmfgIFq195Fsc_nTt3Epqiu2jfvfU4qcDUSWq2f-oK_HQtexa1kk9RzS9qQEXTQnRU7RWc3XGTvzUweduWyS9GeVAQJgg7JUDEZI5U9CeY5-U9FfiX-NXxsXakHpXFj34FcVszNiwNs94fSkhhXTSDQ3zRaxc6JtKh-JIsWcLq1uPmUR6P0gULmdyFX17KlRvllx3T5xypI_S67UhdZrmNKocqNpo4m9oDRTX-s1FZb5MIaf-mXfUNRVO9KdCeKNQ3Ohyyv7k5HjJv4JmE-7E4mzfi-fd6AR9rlsGiQUoqL4Bh_ZJZlUGuz9Q'
->>> header, claims = python_jwt.verify_jwt(token, pub_key, ['RS256'])
->>> header
+header, claims = python_jwt.verify_jwt(token, pub_key, ['RS256'])
+header
 {'alg': 'RS256', 'kid': 'eYRTfaCstZaFQ-rL-FvfjUDFOFQrah8Pn3E_GOj2mGE', 'typ': 'JWT'}
->>> claims
+claims
 {'algorithm': 'RS256', 'exp': 1644419813146, 'iat': 1644419289, 'jti': 'KBHjbCgQf1mqtQKbYqIojA', 'nbf': 1644419289, 'sun': 'slurm'}
->>>
+```
 
-
-Retrieving Key ID (kid)
+### Retrieving Key ID (kid)
 There are some systems such as Slurm where the kid value must be passed in with the JWT header. The kid value is embedded within the jwks.json file as well as the JSON Web Key used to compose the key entries within the jwks.json file. The kid value can be retrieved as follows within Python:
-
+```
 import jwcrypto.jwk as jwk
 with open('/etc/slurm/private.pem', 'rb') as fh:
 ...     priv_pem = fh.read()
 ...
 priv_key = jwk.JWK.from_pem(priv_pem)
 kid = priv_key['kid']
+```
 
-
-
-
-HS256 JWT Artifacts
+# HS256 JWT Artifacts
 HS256 JWT artifacts can be generated in Python with the jwt package. 
 
-JWT Key
+## JWT Key
 The HS256-compliant JWT key can be generated on any 'nix platform via the dd command. The example below demonstrates generation of an HS256 key for a Slurm installation:
+```
+dd if=/dev/random of=/etc/slurm/jwt_hs256.key bs=32 count=1
+```
 
-dd if=/dev/random of=/etc/slumnr/jwt_hs256.key bs=32 count=1
-JWT Signing Key
+## JWT Signing Key
 The signing key used to sign HS256 keys can be generated as follows:
-
+```
 from jwt.jwk import jwk_from_dict
 from jwt.utils import b64decode,b64encode
   
@@ -213,3 +214,4 @@ token_dict = {"exp": int(time.time() + time_interval),"iat": int(time.time()),"s
 # Encode token
 a = JWT()
 token = a.encode(token_dict, signing_key, alg='HS256')
+```
