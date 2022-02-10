@@ -18,15 +18,17 @@ However, depending upon the system, other, additional elements are required. For
   'kid': 'eYRTfaCstZaFQ-rL-FvfjUDFOFQrah8Pn3E_GOj2mGE',
   'typ': 'JWT'
 }
-Claims
+
+## Claims
 The second part of the token is the payload, which encapsulates the claims containing statements about the requesting entity as well additional items needed to authenticate. There are three types of claims: registered, public, and private claims.
 
-Registered Claims
+### Registered Claims
 Registered claims are typically data items that describe the scope of the JWT token such as the audience token issuer, token issue time and expiration, etc... Again, depending upon the system, these elements are either optional or required. All registered claims are maintained in the IANA Web Token Registry. 
 
-Public Claims
+### Public Claims
 Public claims can be negotiated between the interacting parties and defined as desired, and these claims may or may not be in the aforementioned Web Token Registry. For example, Slurm specifies a claims field entitled "sun" for RS256 tokens, which corresponds to the authenticated user. Accordingly, an example Slurm JWT RS256 claims section is as follows:
 
+```
 {
   'algorithm': 'RS256',
   'exp': 1644419813146,
@@ -35,30 +37,32 @@ Public claims can be negotiated between the interacting parties and defined as d
   'nbf': 1644419289,
   'sun': 'slurm'
 }
+```
+
 Note the exp (expiration), iat (issued at), and nbf (not before) fields pertain to the token validity timeframe.
 
-Private Claims
+### Private Claims
 Private claims can basically be any kind of key/value pair.
 
-Signature
+## Signature
 The signature is used to verify the message wasn't changed along the way, and, in the case of tokens signed with a private key, it can also verify that the identify of the sender.
 
-JWT Signing Algorithms
+#  JWT Signing Algorithms
 The two types of JWT signing algorithms studied in the context of slurmrestd are HS256 and RS256 as detailed here. As defined by auth0, RS256 and HS256 can be summarized as follows:
 
 RS256 is an asymmetric algorithm which means that there are two keys: one public and one private (secret). Auth0 has the secret key, which is used to generate the signature, and the consumer of the JWT has the public key, which is used to validate the signature.
 
 HS256 is a symmetric algorithm which means that there is only one secret key, shared between the two parties. The same key is used both to generate the signature and to validate it. Special care should be taken in order for the key to remain confidential.
 
-Python JWT Libraries
+# Python JWT Libraries
 There are multiple Python libraries for generating and validating all JWT artifacts, two of which I experimented with: python-jwt and jwt. Both libraries delegate some logic to the jwcrypto library, and jwcrypto is a Python implementation of the JSON Web Key standard that is used for some steps in JWT artifact generation as discussed below. Of the two JWT libraries, python-jwt is perhaps a bit better as it makes handling custom claim and header sections in token generate easier. In addition, python-jwt can be used to genrate public and private pems as well as keys, and to generate jwks.json files.
 
-RS256 JWT Artifacts
+# RS256 JWT Artifacts
 There are four sets of JWT artifacts needed to deliver RS256 JWT authentication: (1) public and private pems (2) private and public keys, (3) jwks.json, and (4) encoded tokens generated via private keys. All of the JWT artifacts can be generated with python-jwt as detailed below.
 
-Public and Private Privacy-Enhanced Mail (PEM) Files
+## Public and Private Privacy-Enhanced Mail (PEM) Files
 Privacy Enhanced Mail (PEM) files are a type of Public Key Infrastructure (PKI) file used to generate keys and certificates. The first step in creating the private and public PEM files needed for RS256 authentication is creating a SON Web Key. The jwk object is created via the jwk.JWK.generate class method. The priv and pem files are generated with the JWK export_to_pem instance method. An example sequence is shown below:
-
+```
 import jwcrypto.jwk as jwk
  
 # Generate JSON Web Key
@@ -71,16 +75,21 @@ pub_pem = key.export_to_pem()
 # Save Private PEM bytes object to file
 with open('/etc/slurm/private.pem', 'wb') as f:
 ...     f.write(priv_pem)
-JSON Web Key (JWK) 
-The JSON Web Key (JWK) is used to sign each token and is generated from the private.pem file detailed above:
+```
 
+## JSON Web Key (JWK) 
+The JSON Web Key (JWK) is used to sign each token and is generated from the private.pem file detailed above:
+```
 import jwcrypto.jwk as jwk
  
 priv_key = jwk.JWK.from_pem(priv_pem)
-JSON Web Key Set (JWKS) File
-Background
-As detailed here, the JWKS file, which can be entitled as the jwks.json file, contains 1..n public JSON Web Keys as a JSON array. Basically, the JWKS is a set of keys containing the public keys that are used to verify JWT tokens submitted as an HTTP/S request. An example jwks.json file is as follows:
+```
 
+## JSON Web Key Set (JWKS) File
+
+### Background
+As detailed here, the JWKS file, which can be entitled as the jwks.json file, contains 1..n public JSON Web Keys as a JSON array. Basically, the JWKS is a set of keys containing the public keys that are used to verify JWT tokens submitted as an HTTP/S request. An example jwks.json file is as follows:
+```
 {
 "keys": [
   {
@@ -96,16 +105,21 @@ As detailed here, the JWKS file, which can be entitled as the jwks.json file, co
     "x5t": "NjVBRjY5MDlCMUIwNzU4RTA2QzZFMDQ4QzQ2MDAyQjVDNjk1RTM2Qg"
   }
 ]}
-Generating jwks.json File
-To generate a jwks.json file, first open a text editor, add the following, and save off as jwks.json
+```
 
+### Generating jwks.json File
+To generate a jwks.json file, first open a text editor, add the following, and save off as jwks.json
+```
 {
   "keys": [
  
    ]
 }
+```
+
 Next, execute the following Python code to retrieve the JSON Web Key (JWK) JSON string:
 
+```
 import jwcrypto.jwk as jwk
  
 # Load private.pem file containing JSON Web Key (JWK)
@@ -117,6 +131,7 @@ priv_key = jwk.JWK.from_pem(priv_pem)
  
 # Export JWK JSON string
 jwk.JWK.export_private(priv_key)
+```
 
 Finally, copy the JSON Web Key JSON string and insert into the keys JSON array in the jwks.json file
 
