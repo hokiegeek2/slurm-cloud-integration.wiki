@@ -30,11 +30,16 @@ chmod 600 /etc/slurm/jwt_hs256.key
 
 ## Configure slurmctld and slurmdbd to Start with JWT Authentication Enabled
 
-The following configuration entries are required in the slurm.conf and slurmdbd.conf files to enable JWT authentication in slurmctld and slurmdbd, respectively:
-
+The following configuration entries are required in the slurm.conf and slurmdbd.conf files to enable HS256 JWT authentication in slurmctld and slurmdbd, respectively:
 ```
 AuthAltTypes=auth/jwt
 AuthAltParameters=jwt_key=/etc/slurm/jwt_hs256.key
+```
+
+To enable RS256 JWT authentication, the following entries are required in the slurm.conf and slurmdbd.conf files, respectively:
+```
+AuthAltTypes=auth/jwt
+AuthAltParameters=jwks=/etc/slurm/jwks.json
 ```
 
 # Requirements
