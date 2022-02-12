@@ -273,7 +273,52 @@ The JSON payload is as follows:
 }
 ```
 
-# Python slurm-rest Client
+# slurmrestd Python Interface
+
+## RS256 JWT Python Convenience Methods
+Below are several convenience methods that leverage the jwcrypto, python-jwt, and jwt libraries to generate and manage all RS256 authentication artifacts.
+
+### Retrieving Key ID (kid)
+
+The Key ID (kid) is retrieved by the slurm user from the jwks.json file as follows:
+```
+def getKeyId(jwksFilePath : str) -> str:
+    import json
+    with open(jwksFilePath, 'rb') as fh:
+        jwksString = fh.read()
+    jwks = json.loads(jwksString)
+    return jwks['keys'][0]['kid']
+```
+
+### Retrieving RS256 JSON Web Key (JWK)
+The JSON Web Key (JWK) is retrieved by the slurm user from the private.pem file generated above:
+```
+from jwcrypto.jwk import JWK
+ 
+def getJwk(pemFilePath : str) -> JWK:
+        with open(pemFilePath, 'rb') as fh:
+            pem = fh.read()
+        return JWK.from_pem(pem)
+```
+
+### Generating RS256-Signed User Tokens
+The following code executed as the slurm user generates user tokens for the supplied username, session length in minutes, and signing key
+```
+from jwcrypto.jwk import JWK
+ 
+def getUserToken(userName : str, sessionInMinutes : int, signingKey : JWK, kid : str) -> str:
+    import datetime
+    import python_jwt as jwt
+    expiration = int((datetime.datetime.now() + \
+                              datetime.timedelta(minutes=sessionInMinutes)).timestamp() * 1000)
+    try:
+        return jwt.generate_jwt(claims={'sun': userName,'algorithm':'RS256','exp':expiration},
+               priv_key=signingKey, algorithm='RS256',other_headers={'kid':kid})
+    except Exception as e:
+        raise ValueError('in generating user token {}'.format(e))
+```
+
+## Python slurm-rest Client
 
 SchedMD has an official slurmrestd client which became available on pypi in November, 2021
 
@@ -287,23 +332,8 @@ pip install slurm-rest
 
 The slurm_rest client is composed of the following object graph: Configuration, ApiClient, and SlurmApi. The sequence is as follows:
 ```
-from slurm_rest import Configuration, ApiClient, SlurmAPi
- 
-# Generate JWT token for slurmrestd authentication
-export $(scontrol token)
- 
-# Instantiate Configuration object with minimum configuration
-configuration = Configuration(host='http://<slurmctld host>:6820')
-configuration.api_key['token'] = $JWT_TOKEN
-configuration.api_key['user'] = $JWT_TOKEN
-configuration.discard_unknown_keys=True # needed to account for null node and job metadata
- 
-# Instantiate ApiClient and SlurmApi
-api_client = ApiClient(configuration)
-api_instance = SlurmApi(api_client)
- 
-# Test SlurmApi
-api_instance.slurmctld_ping()
+Instantiating a slurm_rest Client
+The slurm_rest client is composed of the following object graph: Configuration, ApiClient, and SlurmApi and the client is of type SlurmApi. An example convenience method is shown below. Importantly, the RS256 JWT token string passed into the getSlurmClient is generated with the getUserToken method detailed above.
 ```
 
 ## Representative slurm-rest Requests
