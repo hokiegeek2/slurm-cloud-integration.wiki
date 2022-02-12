@@ -456,7 +456,7 @@ client.slurmctld_cancel_job(721)
 
 Submitting Arkouda-on-Slurm job
 ```
-arkouda_props = JobProperties(environment={"nodes":3,"CHPL_COMM_SUBSTRATE":"udp","GASNET_MASTERIP":"einhorn","SSH_SERVERS":"einhorn finkel shickadance", "GASNET_SPAWNFN":"S"}, current_working_directory='/opt/arkouda/', standard_output='/tmp/arkouda_rest.out', standard_error='/tmp/arkouda_rest.error', cpus_per_task=1, tasks_per_node=1, memory_per_node=4096, name='arkouda-rest-test', tasks=3, comment='{"service":{"name":"arkouda","namespace":"testing", "port": 5555, "target-port":5555},"endpoint": {"name":"arkouda","addresses":"localhost","ports":5555}}')
+arkouda_props = JobProperties(environment={"nodes":3,"CHPL_COMM_SUBSTRATE":"udp","GASNET_MASTERIP":"einhorn","SSH_SERVERS":"einhorn finkel shickadance", "GASNET_SPAWNFN":"S"}, current_working_directory='/opt/arkouda/', standard_output='/tmp/arkouda_rest.out', standard_error='/tmp/arkouda_rest.error', cpus_per_task=1, tasks_per_node=1, memory_per_node=4096, name='arkouda-rest-test', tasks=3, comment='{"service":{"name":"arkouda","namespace":"testing", "port": 5555, "target-port":5555},"endpoint": {"name":"arkouda","addresses":"ace","ports":5555}}')
 sub = JobSubmission(script='#!/bin/bash\n/opt/arkouda/arkouda_server -nl 3', job=arkouda_props)
 client.slurmctld_submit_job(v0037_job_submission=sub)
 {'errors': [],
