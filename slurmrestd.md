@@ -273,7 +273,17 @@ The JSON payload is as follows:
 }
 ```
 
-# slurmrestd Python Interface
+# Slurm Python Interface
+
+## Background
+Since Slurm uses JSON Web Token (JWT) authentication, there are two elements to a Python interface to Slurm (1) a slurm REST client and (2) JWT Python library
+
+## JWT Python Libraries
+There are three Python libraries used to generate and retrieve RS256 JWT authentication artifacts used to provide access to slurmrestd: 
+
+1. [jwcrypto](https://jwcrypto.readthedocs.io/en/latest/)--contains several JWT-related modules including for JSON Web Key (JWK), which is used to sign JWT tokens
+2. [python-jwt](https://github.com/davedoesdev/python-jwt)--encapsulates JWT RS256 token generation logic.
+3. [jwt](https://github.com/GehirnInc/python-jwt)--contains JWT HS256 token generation utilities
 
 ## RS256 JWT Python Convenience Methods
 Below are several convenience methods that leverage the jwcrypto, python-jwt, and jwt libraries to generate and manage all RS256 authentication artifacts.
