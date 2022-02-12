@@ -369,9 +369,25 @@ diagnostics:
                 'server_thread_count': 3}}
 ```
 
-submitting a Job
+Aubmitting a Job
 
-Submitting a job via the slurm-rest client involves two objects: JobProperties and JobSubmission.
+Submitting jobs via slurm_rest.slurmctld_submit_job involves three two objects: JobProperties and JobSubmission:
+
+1. JobProperties encapsulates env variables such as number of nodes within a dict as well as key/value pairs that define job parameters such as memory per node, cpu's per task, etc...
+2. JobSubmission is composed of a string detailing the script to be executed along with the aforementioned JobProperties object.
+There are several important potential gotchas:
+
+1. The JobSubmission script element must start with #!/bin/bash\n or the script will fail since the slurm job is being started as a shell script
+2. Setting JobProperties current_working_directory a directory the submitting user has read-execute-write privileges is a good idea as hard-to-trace slurm errors occur otherwise
+
+The example job submission below specifies the following:
+
+1. execute the job across three nodes with one task per node
+2. one CPU core and 500 MB of RAM for each task
+3. locations for stdout and stderror output
+4. script that prints out the whoami, id, and hostname commands out to /tmp/slurm_rest.out
+
+
 ```
 props = JobProperties({'nodes':3,'cpus_per_task':1}, current_working_directory="/tmp", standard_output="/tmp/slurm_rest.out", 
  standard_error="/tmp/slurm-rest-test_error.out",cpus_per_task=1,tasks_per_node=1, memory_per_node=500,name='slurm-rest-test')
@@ -391,135 +407,24 @@ result
 ```
 
 Cancelling a job
-
 ```
->>> client.slurmctld_get_jobs()
+>>> client.slurmctld_get_jobs().to_dict()['jobs'][0]['job_id']
+721
+
+client.slurmctld_cancel_job(721)
+```
+
+Submitting Arkouda-on-Slurm job
+```
+arkouda_props = JobProperties(environment={"nodes":3,"CHPL_COMM_SUBSTRATE":"udp","GASNET_MASTERIP":"einhorn","SSH_SERVERS":"einhorn finkel shickadance", "GASNET_SPAWNFN":"S"}, current_working_directory='/opt/arkouda/', standard_output='/tmp/arkouda_rest.out', standard_error='/tmp/arkouda_rest.error', cpus_per_task=1, tasks_per_node=1, memory_per_node=4096, name='arkouda-rest-test', tasks=3, comment='{"service":{"name":"arkouda","namespace":"testing", "port": 5555, "target-port":5555},"endpoint": {"name":"arkouda","addresses":"localhost","ports":5555}}')
+sub = JobSubmission(script='#!/bin/bash\n/opt/arkouda/arkouda_server -nl 3', job=arkouda_props)
+client.slurmctld_submit_job(v0037_job_submission=sub)
 {'errors': [],
- 'jobs': [{'account': '',
-           'accrue_time': 1644527496,
-           'admin_comment': '',
-           'array_job_id': 0,
-           'array_max_tasks': 0,
-           'array_task_id': None,
-           'array_task_string': '',
-           'association_id': 0,
-           'batch_features': '',
-           'batch_flag': True,
-           'batch_host': 'einhorn',
-           'billable_tres': 6,
-           'burst_buffer': '',
-           'burst_buffer_state': '',
-           'cluster': 'arkouda-slurm',
-           'cluster_features': '',
-           'command': '/tmp/simple.slurm',
-           'comment': '',
-           'contiguous': False,
-           'core_spec': None,
-           'cores_per_socket': None,
-           'cpu_frequency_governor': None,
-           'cpu_frequency_maximum': None,
-           'cpu_frequency_minimum': None,
-           'cpus': 6,
-           'cpus_per_task': None,
-           'cpus_per_tres': '',
-           'current_working_directory': '/tmp',
-           'deadline': 0,
-           'delay_boot': 0,
-           'dependency': '',
-           'derived_exit_code': 0,
-           'eligible_time': 1644527496,
-           'end_time': 1644527556,
-           'excluded_nodes': '',
-           'exit_code': 0,
-           'features': '',
-           'federation_origin': '',
-           'federation_siblings_active': '',
-           'federation_siblings_viable': '',
-           'flags': ['JOB_WAS_RUNNING', 'JOB_MEM_SET'],
-           'gres_detail': [],
-           'group_id': 1339,
-           'het_job_id': 0,
-           'het_job_id_set': '',
-           'het_job_offset': 0,
-           'job_id': 721,
-           'job_resources': {'allocated_cpus': 3,
-                             'allocated_hosts': 3,
-                             'allocated_nodes': {'0': {'cores': {'0': 'assigned'},
-                                                       'cpus': 2,
-                                                       'memory': 500,
-                                                       'sockets': {'0': 'assigned'}},
-                                                 '1': {'cores': {'0': 'assigned'},
-                                                       'cpus': 2,
-                                                       'memory': 500,
-                                                       'sockets': {'0': 'assigned'}},
-                                                 '2': {'cores': {'0': 'assigned'},
-                                                       'cpus': 2,
-                                                       'memory': 500,
-                                                       'sockets': {'0': 'assigned'}}},
-                             'nodes': 'einhorn,finkel,shickadance'},
-           'job_state': 'RUNNING',
-           'last_sched_evaluation': 1644527496,
-           'licenses': '',
-           'max_cpus': 0,
-           'max_nodes': 0,
-           'mcs_label': '',
-           'memory_per_cpu': None,
-           'memory_per_node': 500,
-           'memory_per_tres': '',
-           'minimum_cpus_per_node': 1,
-           'minimum_tmp_disk_per_node': 0,
-           'name': 'test',
-           'nice': None,
-           'node_count': 3,
-           'nodes': 'einhorn,finkel,shickadance',
-           'partition': 'debug',
-           'pre_sus_time': 0,
-           'preempt_time': 0,
-           'priority': 4294901714,
-           'profile': None,
-           'qos': 'normal',
-           'reboot': False,
-           'requeue': True,
-           'required_nodes': '',
-           'resize_time': 0,
-           'restart_cnt': 0,
-           'resv_name': '',
-           'shared': None,
-           'show_flags': ['SHOW_ALL', 'SHOW_DETAIL', 'SHOW_LOCAL'],
-           'sockets_per_board': 0,
-           'sockets_per_node': None,
-           'standard_error': '',
-           'standard_input': '/dev/null',
-           'standard_output': '/tmp/slurm-test.txt',
-           'start_time': 1644527496,
-           'state_description': '',
-           'state_reason': 'None',
-           'submit_time': 1644527496,
-           'suspend_time': 0,
-           'system_comment': '',
-           'tasks': 3,
-           'tasks_per_board': 0,
-           'tasks_per_core': 1,
-           'tasks_per_node': 0.0,
-           'tasks_per_socket': None,
-           'thread_spec': None,
-           'threads_per_core': None,
-           'time_limit': 1,
-           'time_minimum': 0,
-           'tres_alloc_str': 'cpu=6,mem=1500M,node=3,billing=6',
-           'tres_bind': '',
-           'tres_freq': '',
-           'tres_per_job': '',
-           'tres_per_node': '',
-           'tres_per_socket': '',
-           'tres_per_task': '',
-           'tres_req_str': 'cpu=3,mem=1500M,node=3,billing=3',
-           'user_id': 1338,
-           'user_name': '',
-           'wckey': ''}],
+ 'job_id': 757,
+ 'job_submit_user_msg': '',
  'meta': {'Slurm': {'release': '21.08.5',
                     'version': {'major': 21, 'micro': 5, 'minor': 8}},
           'plugin': {'name': 'Slurm OpenAPI v0.0.37',
-                     'type': 'openapi/v0.0.37'}}}
-client.slurmctld_cancel_job(721)
+                     'type': 'openapi/v0.0.37'}},
+ 'step_id': 'BATCH'}
 ```
