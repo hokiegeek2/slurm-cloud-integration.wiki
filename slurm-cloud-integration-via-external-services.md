@@ -138,3 +138,110 @@ curl -k \
   ]
 }
 ```
+
+# Slurm-k8s External Service Integration via Python
+
+Slurm job metadata can be conveniently shared with Kubernetes objects such as k8s external services via Kubernetes Annotations which is an instance attribute of Metadata.  Annotations are implemented within Python as a Dict[str,str] and can be set as Metadata instance attribute as follows:
+
+```
+from kubernetes.client import V1ObjectMeta
+ 
+metadata = V1ObjectMetadata()
+metadata.annotations = {'foo':'bar'}
+```
+
+## Retrieving Slurm Job Info
+
+```
+from slurm_rest import Configuration, ApiClient, ApiException
+from slurm_rest.apis import SlurmApi
+  
+def getSlurmClient(userName : str, token : str, restdHost) -> SlurmApi:
+    configuration = Configuration(host=restdHost)
+    configuration.api_key['user'] = userName
+    configuration.api_key['token'] = token
+    configuration.discard_unknown_keys=True
+    api_client = ApiClient(configuration)
+    return SlurmApi(api_client)
+ 
+client = getSlurmClient(userName='slurm', token=token, restdHost='http://einhorn:6820')
+ 
+job = client.slurmctld_get_job(729).to_dict()['jobs'][0]
+```
+
+## Creating External Service with Slurm Job Information
+
+```
+from kubernetes.client import Configuration, ApiClient, CoreV1Api, AppsV1Api, V1Pod, \
+V1Service, V1ServiceSpec, V1ServicePort, V1Endpoints, V1EndpointSubset, \
+V1EndpointAddress, CoreV1EndpointPort, V1ObjectMeta
+from collections import namedtuple
+from typing import Dict, List
+ 
+'''
+Generic Integration Error class used to re-raise lib-specific exceptions and errors
+'''
+class IntegtrationError(Exception):
+    pass
+ 
+SlurmJobSummary = namedtuple('SlurmJobSummary', ['jobId', 'jobName','nodes','userId'])
+ 
+def getSlurmJobAnnotations(job : Dict) -> Dict:
+... summary = getSlurmJobSummary(job)
+... return {'slurm_job_id':str(summary.jobId),
+... 'slurm_job':summary.jobName,
+... 'slurm_nodes':summary.nodes,
+... 'slurm_user_id':str(summary.userId)
+... }SlurmJobSummary = namedtuple('SlurmJobSummary', ['jobId', 'jobName','nodes','userId'])
+ 
+def createExternalService(coreClient : CoreV1Api, serviceName : str, externalServiceName : str, port : int,
+                          targetPort : int, ip : str, namespace : str='default',
+                          metadata : V1ObjectMeta=None) -> None:
+    '''
+    Creates a k8s Service without an app selector and with an Endpoints object to enable connectivity to
+    services hosted outside of Kubernetes.
+    '''
+    service = V1Service()
+    service.kind = "Service"
+    if metadata:
+        metadata.name=serviceName
+        service.metadata = metadata
+    else:
+        service.metadata = V1ObjectMeta(name=serviceName)  
+    spec = V1ServiceSpec()
+    spec.ports = [V1ServicePort(protocol='TCP', port=port,
+                                                target_port=targetPort)]
+    service.spec = spec
+    try:
+        coreClient.create_namespaced_service(namespace=namespace,
+                                                  body=service)
+    except ApiException as e:
+        raise IntegrationError(e)
+    createEndpoints(coreClient=coreClient, serviceName=serviceName, ip=ip, port=port, namespace=namespace)
+ 
+def createEndpoints(coreClient : CoreV1Api, serviceName : str, ip : str, port : int,
+                             namespace : str='default') -> None:
+    '''
+    Creates a k8s Endpoints object that, in combination with a Service object w/ no app selector,
+    enables connectivity to services external to Kubernetes.
+    '''
+    endpoints = V1Endpoints()
+    metadata = V1ObjectMeta()
+    metadata.name='arkouda'
+    endpoints.metadata=metadata
+    subset=V1EndpointSubset()
+    address = V1EndpointAddress(ip=ip)
+    subset.addresses=[address]
+    port = CoreV1EndpointPort(port=port)
+    subset.ports = [port]
+    endpoints.subsets = [subset]
+    # Execute k8s API call
+    try:
+        coreClient.create_namespaced_endpoints(namespace=namespace, body=endpoints)
+    except ApiException as e:
+        raise IntegrationError(e)
+ 
+# Create Annotations from Slurm job
+metadata = V1ObjectMeta()
+metadata.annotations = getSlurmJobAnnotations(job)
+```
