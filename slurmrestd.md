@@ -18,6 +18,14 @@ An example is as follows:
 sacctmgr create user name=kjyost account=root admin=Admin
 ```
 
+## Create slurmrestd User
+
+As of slurm 21.08.5, slurmrestd must be run as a user other than slurm or root. Accordingly, create the slurmrestd user
+
+```
+useradd -m slurmrestd
+```
+
 ## Generate JWT Key and Set Permissions
 
 Since slurmrestd uses JSON Web Token (JWT) for authentication, a JWT key must be generated and (1) configured in slurmctld to enable generation of JWT tokens for slurm users and (2) configured in slurmctld and slurmdbd to validate user tokens submitted with each REST request. The slurmrestd key is generated and loaded on the slurmctld host:
@@ -42,7 +50,19 @@ AuthAltTypes=auth/jwt
 AuthAltParameters=jwks=/etc/slurm/jwks.json
 ```
 
-# Requirements
+## Starting slurmrestd
+
+As stated above, as of slurm 21.08.5 slurmrestd must be executed by a user other than slurm or root. Either start slurmrestd as a service (service file example [here](https://github.com/hokiegeek2/slurm-cloud-integration/blob/master/deployment/slurm-installation/slurmrestd.service), or via the following command sequence from the slurm-cloud-integration [README](https://github.com/hokiegeek2/slurm-cloud-integration#start-slurmrestd) as the slurmrestd user:
+
+```
+export SLURMRESTD_HOST=0.0.0.0
+export SLURMRESTD_PORT=6820
+export SLURM_JWT=daemon
+
+slurmrestd -vvvv -a rest_auth/jwt $SLURMRESTD_HOST:$SLURMRESTD_PORT
+```
+
+# Usage Requirements
 
 ## User
 
