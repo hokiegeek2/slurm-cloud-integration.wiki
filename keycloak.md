@@ -4,9 +4,11 @@
 
 I personally use the [Bitnami Keycloak Helm chart](https://bitnami.com/stack/keycloak/helm). I use all the defaults with the exception of the Postgres database, which I deploy separately. 
 
-## Postgres Database
+## Postgres Database Deployment
 
-### Persistent Volume
+The Postgres deployment utilizes a Persistent Volume with a local-storage class along with yaml that defines the Postgres service and stateful set.
+
+### Persistent Volume yaml
 
 ```
 apiVersion: v1
@@ -24,7 +26,7 @@ spec:
     path: /mnt/k8s/postgres/keycloak
 ```
 
-### Postgres
+### Postgres StatefulSet and Service yaml
 
 ```
 apiVersion: v1
@@ -68,4 +70,21 @@ spec:
         ports:
         - containerPort: 5432
       terminationGracePeriodSeconds: 60
+```
+
+# Postgres Database Administration
+
+## Logging in as Root
+```
+psql -d postgres
+```
+## Creating and Configuring Keycloak Postgres Resources
+
+```
+# Create Database and User
+create database keycloak;
+create user keycloak with password '<select password>';
+
+# Grant keycloak Database Privileges
+grant all on database keycloak TO keycloak;
 ```
