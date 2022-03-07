@@ -88,3 +88,31 @@ create user keycloak with password '<select password>';
 # Grant keycloak Database Privileges
 grant all on database keycloak TO keycloak;
 ```
+
+## Bitnami Keycloak Deployment
+
+### Keycloak values.yaml
+
+Open a file entitled keycloak-values.yaml and add the following:
+
+```
+postgresql:
+  enabled: false
+externalDatabase:
+  host: postgres
+  user: keycloak
+  password: <keycloak password>
+  database: keycloak
+```
+
+### Keycloak Helm Deployment Command
+
+```
+helm install keycloak -f keycloak-values.yaml bitnami/keycloak
+```
+
+## Retrieving Keycloak Superuser Password
+
+```
+echo $(kubectl get secret --namespace default keycloak -o jsonpath="{.data.admin-password}" | base64 --decode)
+```
