@@ -116,3 +116,30 @@ helm install keycloak -f keycloak-values.yaml bitnami/keycloak
 ```
 echo $(kubectl get secret --namespace default keycloak -o jsonpath="{.data.admin-password}" | base64 --decode)
 ```
+
+# Keycloak-Jupyterhub Integration
+
+## Jupyterhub Authenticator
+
+### Authenticator Class
+
+The [GenericOAuthenticator](https://zero-to-jupyterhub.readthedocs.io/en/latest/administrator/authentication.html#keycloak) is used for Keycloak authentication/authorization for Jupyterhub.
+
+### Configuring KeyCloak-Jupyterhub Authenticator
+
+```
+          c.JupyterHub.authenticator_class = LocalGenericOAuthenticator
+          c.LocalGenericOAuthenticator.oauth_callback_url = 'http://$JUPYTERHUB_HOST:$JUPYTERHUB_PORT/hub/oauth_callback'
+          c.LocalGenericOAuthenticator.client_id = $SLURM_CLIENT_ID
+          c.LocalGenericOAuthenticator.client_secret = $SLURM_CLIENT_SECRET
+          c.LocalGenericOAuthenticator.authorize_url = 'https://$KEYCLOAK_HOST:$KEYCLOAK_PORT/auth/realms/master/protocol/openid-connect/auth'
+          c.LocalGenericOAuthenticator.token_url = 'https://$KEYCLOAK_HOST:$KEYCLOAK_PORT/auth/realms/master/protocol/openid-connect/token'
+          c.LocalGenericOAuthenticator.userdata_url = 'https://$KEYCLOAK_HOST:$KEYCLOAK_PORT/auth/realms/master/protocol/openid-connect/userinfo'
+          c.LocalGenericOAuthenticator.login_service = 'keycloak'
+          c.LocalGenericOAuthenticator.auto_login = False
+          c.LocalGenericOAuthenticator.username_key = 'preferred_username'
+          c.LocalGenericOAuthenticator.userdata_params = {"state": "state"}
+          c.LocalGenericOAuthenticator.admin_users={'kjyost'}
+          c.LocalGenericOAuthenticator.scope = ['openid', 'profile']
+          c.Application.log_level = 'DEBUG'
+```
