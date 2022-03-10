@@ -128,18 +128,17 @@ The [GenericOAuthenticator](https://zero-to-jupyterhub.readthedocs.io/en/latest/
 ### Configuring KeyCloak-Jupyterhub Authenticator
 
 ```
-          c.JupyterHub.authenticator_class = LocalGenericOAuthenticator
-          c.LocalGenericOAuthenticator.oauth_callback_url = 'http://$JUPYTERHUB_HOST:$JUPYTERHUB_PORT/hub/oauth_callback'
-          c.LocalGenericOAuthenticator.client_id = $SLURM_CLIENT_ID
-          c.LocalGenericOAuthenticator.client_secret = $SLURM_CLIENT_SECRET
-          c.LocalGenericOAuthenticator.authorize_url = 'https://$KEYCLOAK_HOST:$KEYCLOAK_PORT/auth/realms/master/protocol/openid-connect/auth'
-          c.LocalGenericOAuthenticator.token_url = 'https://$KEYCLOAK_HOST:$KEYCLOAK_PORT/auth/realms/master/protocol/openid-connect/token'
-          c.LocalGenericOAuthenticator.userdata_url = 'https://$KEYCLOAK_HOST:$KEYCLOAK_PORT/auth/realms/master/protocol/openid-connect/userinfo'
-          c.LocalGenericOAuthenticator.login_service = 'keycloak'
-          c.LocalGenericOAuthenticator.auto_login = False
-          c.LocalGenericOAuthenticator.username_key = 'preferred_username'
-          c.LocalGenericOAuthenticator.userdata_params = {"state": "state"}
-          c.LocalGenericOAuthenticator.admin_users={'kjyost'}
-          c.LocalGenericOAuthenticator.scope = ['openid', 'profile']
-          c.Application.log_level = 'DEBUG'
+          c.JupyterHub.authenticator_class = GenericOAuthenticator
+          c.GenericOAuthenticator.oauth_callback_url = 'http://$JUPYTERHUB_HOST:$JUPYTERHUB_PORT/hub/oauth_callback'
+          c.GenericOAuthenticator.client_id = $SLURM_CLIENT_ID
+          c.GenericOAuthenticator.client_secret = $SLURM_CLIENT_SECRET
+          c.GenericOAuthenticator.authorize_url = 'https://$KEYCLOAK_HOST:$KEYCLOAK_PORT/auth/realms/master/protocol/openid-connect/auth'
+          c.GenericOAuthenticator.token_url = 'https://$KEYCLOAK_HOST:$KEYCLOAK_PORT/auth/realms/master/protocol/openid-connect/token'
+          c.GenericOAuthenticator.userdata_url = 'https://$KEYCLOAK_HOST:$KEYCLOAK_PORT/auth/realms/master/protocol/openid-connect/userinfo'
+          c.GenericOAuthenticator.login_service = 'keycloak'
+          c.GenericOAuthenticator.auto_login = False
+          c.GenericOAuthenticator.username_key = 'preferred_username'
+          c.GenericOAuthenticator.userdata_params = {"state": "state"}
+          c.GenericOAuthenticator.admin_users={'kjyost'}
+          c.GenericOAuthenticator.scope = ['openid', 'profile']
 ```
