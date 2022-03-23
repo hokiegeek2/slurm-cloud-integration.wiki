@@ -139,6 +139,6 @@ The [GenericOAuthenticator](https://zero-to-jupyterhub.readthedocs.io/en/latest/
           c.GenericOAuthenticator.auto_login = False
           c.GenericOAuthenticator.username_key = 'preferred_username'
           c.GenericOAuthenticator.userdata_params = {"state": "state"}
-          c.GenericOAuthenticator.admin_users={'kjyost'}
+          c.GenericOAuthenticator.admin_users={'<comma-delimited list of users with admin privileges>'}
           c.GenericOAuthenticator.scope = ['openid', 'profile']
 ```
