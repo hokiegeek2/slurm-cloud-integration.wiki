@@ -1,3 +1,7 @@
+# Keycloak Authentication and Authorization
+
+[Keycloak](https://www.keycloak.org/) is a popular, open-source authentication and authorization capability that provides username-password as well as X509 certification authentication that integrates well with Jupyterhub. 
+
 # Keycloak Kubernetes Deployment
 
 ## Helm Chart
