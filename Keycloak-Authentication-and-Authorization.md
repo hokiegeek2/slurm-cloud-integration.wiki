@@ -10,9 +10,9 @@ I personally use the [Bitnami Keycloak Helm chart](https://bitnami.com/stack/key
 
 ## Postgres Database Deployment
 
-The Postgres deployment utilizes a Persistent Volume with a local-storage class along with yaml that defines the Postgres service and stateful set.
+The Postgres deployment utilizes the a Persistent Volume with a local-storage class along with yaml that defines the Postgres service and stateful set.
 
-### Persistent Volume yaml
+### Persistent Volume (PV)
 
 ```
 apiVersion: v1
@@ -30,65 +30,75 @@ spec:
     path: /mnt/k8s/postgres/keycloak
 ```
 
-### Postgres StatefulSet and Service yaml
+The kubectl deployment is as follows:
+
+```
+kubectl apply -f keycloak-postgres-pv.yaml
+```
+
+### Persistent Volume Claim (PVC)
 
 ```
 apiVersion: v1
-kind: Service
+kind: PersistentVolumeClaim
 metadata:
-  name: postgres
+  name: keycloak-postgres
 spec:
-  ports:
-  - name: pgql
-    port: 5432
-    targetPort: 5432
-    protocol: TCP
-  selector:
-    app: postgres
----
-apiVersion: apps/v1
-kind: StatefulSet
-metadata:
-  name: postgres
-spec:
-  serviceName: "postgres"
-  replicas: 1
-  selector:
-    matchLabels:
-      app: postgres
-  template:
-    metadata:
-      labels:
-        app: postgres
-    spec:
-      containers:
-      - name: postgres
-        image: postgres:9.5
-        env:
-        - name: POSTGRES_USER
-          value: root
-        - name: POSTGRES_PASSWORD
-          value: password
-        - name: POSTGRES_DB
-          value: keycloak
-        ports:
-        - containerPort: 5432
-      terminationGracePeriodSeconds: 60
+  storageClassName: "local-storage"
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+```
+
+The kubectl deployment is as follows:
+
+```
+kubectl apply -f keycloak-postgres-pvc.yaml
+```
+
+### Postgres Helm Deployment
+
+#### values.yaml
+
+An example values.yaml file per the Bitnami postgres [values.yaml specification](https://github.com/bitnami/charts/tree/master/bitnami/postgresql/#installing-the-chart) is as follows:
+
+```
+global:
+  storageClass: local-storage
+  postgresql:
+    auth:
+      #existingSecret: keycloak-postgres
+      database: keycloak
+      username: keycloak
+      password: changeit
+      postgresPassword: changeit
+primary:
+  persistence:
+    existingClaim: keycloak-postgres
+
+```
+
+#### Deployment Command
+
+```
+# Add bitnami helm repo
+helm repo add bitnami https://charts.bitnami.com/bitnami
+
+# specify values.yaml file (in this case, named bitnami-postgres-values.yaml)
+helm install keycloak-postgres -f bitnami-postgres-values.yaml bitnami/postgresql
 ```
 
 # Postgres Database Administration
 
-## Logging in as Root
+## Logging in as postgres
 ```
-psql -d postgres
+psql -U postgres -d postgres
 ```
 ## Creating and Configuring Keycloak Postgres Resources
 
 ```
-# Create Database and User
-create database keycloak;
-create user keycloak with password '<select password>';
-
 # Grant keycloak Database Privileges
 grant all on database keycloak TO keycloak;
 ```
@@ -113,12 +123,6 @@ externalDatabase:
 
 ```
 helm install keycloak -f keycloak-values.yaml bitnami/keycloak
-```
-
-## Retrieving Keycloak Superuser Password
-
-```
-echo $(kubectl get secret --namespace default keycloak -o jsonpath="{.data.admin-password}" | base64 --decode)
 ```
 
 # Keycloak-Jupyterhub Integration
