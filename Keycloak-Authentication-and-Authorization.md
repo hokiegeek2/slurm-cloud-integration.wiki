@@ -10,7 +10,7 @@ I personally use the [Bitnami Keycloak Helm chart](https://bitnami.com/stack/key
 
 ## Postgres Database Deployment
 
-The Postgres deployment utilizes the a Persistent Volume with a local-storage class along with yaml that defines the Postgres service and stateful set.
+The Postgres deployment utilizes the Persistent Volume with a local-storage class along with a values.yaml.
 
 ### Persistent Volume (PV)
 
@@ -77,7 +77,6 @@ global:
 primary:
   persistence:
     existingClaim: keycloak-postgres
-
 ```
 
 #### Deployment Command
