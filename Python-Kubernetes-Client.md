@@ -1,4 +1,5 @@
-`from kubernetes.client.rest import ApiException
+```
+from kubernetes.client.rest import ApiException
 from kubernetes.client import Configuration, ApiClient, CoreV1Api, AppsV1Api, V1Pod, \
      V1Service, V1ServiceSpec, V1ServicePort, V1Endpoints, V1EndpointSubset, \
      V1EndpointAddress, CoreV1EndpointPort, V1ObjectMeta
@@ -20,4 +21,5 @@ def getCoreK8sClient(config : Configuration) -> CoreV1Api:
  
 def getAppsK8sClient(config : Configuration) -> AppsV1Api:
     apiClient = ApiClient(configuration=config)
-    return AppsV1Api(apiClient)`
+    return AppsV1Api(apiClient)
+```
