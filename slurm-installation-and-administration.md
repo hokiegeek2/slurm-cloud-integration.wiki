@@ -93,7 +93,7 @@ fpm -s dir -t deb -v 1.0 -n slurm-21.08.5 --prefix=/usr -C /storage/slurm-build 
 dpkg -i slurm-21.08.5_1.0_amd64.deb
 ```
 
-## New Build and Install Instructions for Slurm 22.05.x
+## Slurm 22.05.x Build and Install Instructions
 
 ### configure Command
 
@@ -104,7 +104,23 @@ The new configure command is as follows:
 Note that the --without-shared-libslurm argumnent is now omitted. If --without-shared-libslurm remains in the configure params list, a difficult-to-debug compile error such as below is produced:
 
 ```
-
+libtool: link: ranlib .libs/libslurmrest_ref.a
+libtool: link: ( cd ".libs" && rm -f "libslurmrest_ref.la" && ln -s "../libslurmrest_ref.la" "libslurmrest_ref.la" )
+/bin/bash ../../libtool  --tag=CC   --mode=link gcc  -g -O2 -fno-omit-frame-pointer -pthread -ggdb3 -Wall -g -O1 -fno-strict-aliasing -export-dynamic   -o slurmrestd http.o operations.o slurmrestd.o rest_auth.o ../../src/api/libslurm.o -ldl -L/usr/lib64 -lhttp_parser libslurmrest_ref.la -lpthread -lm -lresolv 
+libtool: link: gcc -g -O2 -fno-omit-frame-pointer -pthread -ggdb3 -Wall -g -O1 -fno-strict-aliasing -o slurmrestd http.o operations.o slurmrestd.o rest_auth.o ../../src/api/libslurm.o -Wl,--export-dynamic  -ldl -L/usr/lib64 -lhttp_parser ./.libs/libslurmrest_ref.a -lpthread -lm -lresolv -pthread
+/usr/bin/ld: ../../src/api/libslurm.o: in function `parse_host_port':
+/storage/slurm-22.05.3/src/common/http.c:308: multiple definition of `parse_host_port'; http.o:/storage/slurm-22.05.3/src/slurmrestd/http.c:803: first defined here
+/usr/bin/ld: ../../src/api/libslurm.o: in function `free_parse_host_port':
+/storage/slurm-22.05.3/src/common/http.c:314: multiple definition of `free_parse_host_port'; http.o:/storage/slurm-22.05.3/src/slurmrestd/http.c:856: first defined here
+collect2: error: ld returned 1 exit status
+make[4]: *** [Makefile:642: slurmrestd] Error 1
+make[4]: Leaving directory '/storage/slurm-22.05.3/src/slurmrestd'
+make[3]: *** [Makefile:695: all-recursive] Error 1
+make[3]: Leaving directory '/storage/slurm-22.05.3/src/slurmrestd'
+make[2]: *** [Makefile:545: all-recursive] Error 1
+make[2]: Leaving directory '/storage/slurm-22.05.3/src'
+make[1]: *** [Makefile:624: all-recursive] Error 1
+make[1]: Leaving directory '/storage/slurm-22.05.3'
 ```
 
 Also of note, slurmrestd is now built by default and must be explicitly disabled via the --disable-slurmrestd configure parameter.
