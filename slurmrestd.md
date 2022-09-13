@@ -62,6 +62,14 @@ export SLURM_JWT=daemon
 slurmrestd -vvvv -a rest_auth/jwt $SLURMRESTD_HOST:$SLURMRESTD_PORT
 ```
 
+# New for Slurm 22.05.x
+
+## Updated configure Command Execution
+
+```
+./configure --prefix=/storage-restd/slurm-build --sysconfdir=/etc/slurm --enable-pam  --with-pam_dir=/lib/x86_64-linux-gnu/security/ --with-http-parser=/usr/ --with-yaml=/usr/ --with-jwt=/usr/ 
+```
+
 # Usage Requirements
 
 ## User
