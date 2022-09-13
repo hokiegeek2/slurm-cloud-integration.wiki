@@ -93,6 +93,41 @@ fpm -s dir -t deb -v 1.0 -n slurm-21.08.5 --prefix=/usr -C /storage/slurm-build 
 dpkg -i slurm-21.08.5_1.0_amd64.deb
 ```
 
+## New Build and Install Instructions for Slurm 22.05.x
+
+### configure Command
+
+The new configure command is as follows:
+```
+./configure --prefix=/storage/slurm-build --sysconfdir=/etc/slurm --enable-pam --with-pam_dir=/lib/x86_64-linux-gnu/security/ --with-http-parser=/usr/ --with-yaml=/usr/ --with-jwt=/usr/
+```
+Note that the --without-shared-libslurm argumnent is now omitted. If --without-shared-libslurm remains in the configure params list, a difficult-to-debug compile error such as below is produced:
+
+```
+
+```
+
+Also of note, slurmrestd is now built by default and must be explicitly disabled via the --disable-slurmrestd configure parameter.
+
+### Confirming slurmrestd Authentication Plugins are Present:
+
+```
+root@robinson:/storage# slurmrestd -a list
+slurmrestd: Possible REST authentication plugins:
+slurmrestd: rest_auth/local
+slurmrestd: rest_auth/jwt
+```
+
+## New for Slurm 22.04
+
+### slurmctld/slurmd Dependency Installation
+
+The mariadb installation is different in Ubuntu. Consequently, the Slurm dependency installation in Ubuntu 22.04 is as follows:
+
+```
+apt-get update && apt install sudo git gcc make ruby ruby-dev python3 libpam0g-dev mariadb-client mariadb-server wget vim curl -y
+```
+
 ## Create required config as well as runtime directories and set permissions
 
 ```
