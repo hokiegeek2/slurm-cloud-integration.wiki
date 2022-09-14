@@ -93,7 +93,7 @@ fpm -s dir -t deb -v 1.0 -n slurm-21.08.5 --prefix=/usr -C /storage/slurm-build 
 dpkg -i slurm-21.08.5_1.0_amd64.deb
 ```
 
-## Slurm 22.05.x Build and Install Instructions
+## New for Slurm 22.05.x: Build and Install Instructions
 
 ### configure Command
 
