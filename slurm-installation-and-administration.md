@@ -141,7 +141,7 @@ slurmrestd: rest_auth/jwt
 The mariadb installation is different in Ubuntu. Consequently, the Slurm dependency installation in Ubuntu 22.04 is as follows:
 
 ```
-apt-get update && apt install sudo git gcc make ruby ruby-dev python3 libpam0g-dev mariadb-client mariadb-server wget vim curl -y
+apt-get update && apt install sudo git gcc make ruby ruby-dev python3 libpam0g-dev libmysqlclient-dev mariadb-client wget vim curl -y
 ```
 
 ## Create required config as well as runtime directories and set permissions
