@@ -199,7 +199,7 @@ chmod 600 /etc/slurm/slurmdbd.conf
 
 ## Initialize mysql database (slurmctld host only)
 
-Enable as well as start slurmdbd service and execute the [initialize-mariadb.sh](https://github.com/hokiegeek2/slurm-cloud-integration/blob/master/src/scripts/initialize-mariadb.sh) script as follows:
+Enable as well as start slurmdbd service and execute the [initialize-mariadb.sh](https://raw.githubusercontent.com/hokiegeek2/slurm-cloud-integration/master/src/scripts/initialize-mariadb.sh) script as follows:
 
 ```
 systemctl enable slurmdbd
