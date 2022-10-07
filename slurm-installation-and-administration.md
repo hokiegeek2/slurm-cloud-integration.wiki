@@ -291,5 +291,39 @@ This error message indicates a startup race condition WRT the network interface.
 After=network-online.target munge.service
 ConditionPathExists=/etc/slurm/slurm.conf
 Wants=network-online.target
+```
 
+## Zero Bytes Transmitted
+
+```
+slurmd: error: Unable to register: Zero Bytes were transmitted or received
+slurmd: error: Munge decode failed: Invalid credential
+slurmd: auth/munge: _print_cred: ENCODED: Wed Dec 31 19:00:00 1969
+slurmd: auth/munge: _print_cred: DECODED: Wed Dec 31 19:00:00 1969
+slurmd: error: slurm_receive_msg_and_forward: [[robinson]:47716] auth_g_verify: REQUEST_NODE_REGISTRATION_STATUS has authentication error: Invalid authentication credential
+slurmd: error: slurm_receive_msg_and_forward: [[robinson]:47716] failed: Protocol authentication error
+slurmd: error: service_connection: slurm_receive_msg: Protocol authentication error
+slurmd: error: Unable to register: Zero Bytes were transmitted or received
+```
+
+This means one of the following is true:
+
+1. munge.key does not match the slurm controller node 
+2. munge user is not munge.key file owner
+3. munge.key permissions are not 600
+
+## cgroup/v2 Error
+
+```
+slurmd: error: Couldn't find the specified plugin name for cgroup/v2 looking at all files
+slurmd: error: cannot find cgroup plugin for cgroup/v2
+slurmd: error: cannot create cgroup context for cgroup/v2
+slurmd: error: Unable to initialize cgroup plugin
+slurmd: error: slurmd initialization failed
+```
+
+To fix, add cgroup.conf file w/ the following content to /etc/slurm directory:
+
+```
+CgroupPlugin=cgroup/v1
 ```
